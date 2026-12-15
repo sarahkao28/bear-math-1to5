@@ -1,0 +1,2490 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>小熊點心飲料店：1-5 五格杯架放球</title>
+  <!-- 圓潤可愛的繁體中文字體（若離線會自動退回系統圓體/黑體） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       1. 基礎設計變數與防誤觸全域設定
+       ========================================================================== */
+    :root {
+      --bg-cream: #FFFBF2;
+      --bg-warm: #FFF2DE;
+      --bg-dot: #F6E4CE;
+      --brown-dark: #5C3A21;
+      --brown-mid: #8B5E3C;
+      --tray-wood: #EBC6A1;
+      --tray-wood-dark: #D5A272;
+      --tray-slot-empty: #F8EBDC;
+      --tray-slot-gray: #ECE7E1;
+      --scaffold-yellow: #FFD166;
+      --scaffold-bg: #FFF5D6;
+      --coral-btn: #FF7B54;
+      --coral-btn-dark: #E05A34;
+      --pink-soft: #FFB5C2;
+      --bell-gold-light: #FFE680;
+      --bell-gold: #FFC233;
+      --bell-gold-dark: #D98E04;
+      --green-btn: #52B788;
+      --green-btn-dark: #3B946B;
+      --blue-btn: #64B5F6;
+      --blue-btn-dark: #3F8FD2;
+      --card-white: #FFFFFF;
+      --edge-guard: clamp(18px, 2.2vw, 28px);
+      --radius-lg: 30px;
+      --radius-md: 20px;
+      --shadow-soft: 0 8px 20px rgba(92, 58, 33, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-cream);
+      background-image:
+        radial-gradient(var(--bg-dot) 3px, transparent 3px),
+        linear-gradient(180deg, #FFFBF3 0%, var(--bg-warm) 100%);
+      background-size: 30px 30px, 100% 100%;
+      font-family: 'Fredoka', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+      color: var(--brown-dark);
+      touch-action: manipulation;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* 慶祝彩帶畫布 */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 90;
+    }
+
+    /* 可愛點心飲料店條紋遮陽棚（純裝飾、不阻擋點擊） */
+    .cafe-awning {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 22px;
+      background: repeating-linear-gradient(
+        90deg,
+        #FF9AA2 0 46px,
+        #FFFDF9 46px 92px,
+        #FFD166 92px 138px,
+        #FFFDF9 138px 184px
+      );
+      border-bottom: 3.5px solid var(--brown-dark);
+      box-shadow: 0 4px 10px rgba(92, 58, 33, 0.12);
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    /* 背景溫馨小雲朵與甜點剪影裝飾（低干擾） */
+    .bg-deco {
+      position: fixed;
+      pointer-events: none;
+      opacity: 0.22;
+      font-size: 2.2rem;
+      z-index: 1;
+    }
+    .bg-deco.d1 { top: 82px; left: 26px; transform: rotate(-12deg); }
+    .bg-deco.d2 { top: 88px; right: 30px; transform: rotate(14deg); }
+    .bg-deco.d3 { bottom: 26px; left: 32px; transform: rotate(8deg); }
+    .bg-deco.d4 { bottom: 26px; right: 32px; transform: rotate(-10deg); }
+
+    /* 四邊防手掌誤觸安全留白 */
+    .app-shell {
+      width: 100%;
+      height: 100%;
+      padding: calc(var(--edge-guard) + 14px) var(--edge-guard) var(--edge-guard);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      max-width: 1280px;
+      margin: 0 auto;
+      z-index: 5;
+    }
+
+    /* ==========================================================================
+       2. 頂部極簡列（長按設定、再聽一次、操作說明、進度圓點）
+       ========================================================================== */
+    .top-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    /* 長按 2 秒老師設定鈕 */
+    .settings-hold-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #FFFDF9;
+      border: 3px solid #E5D4C0;
+      color: var(--brown-mid);
+      padding: 8px 16px 8px 10px;
+      border-radius: 999px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(92, 58, 33, 0.08);
+      transition: transform 0.15s ease, background-color 0.2s;
+    }
+
+    .settings-hold-btn:active {
+      transform: scale(0.97);
+    }
+
+    .hold-ring-wrap {
+      position: relative;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hold-ring-svg {
+      position: absolute;
+      inset: 0;
+      transform: rotate(-90deg);
+    }
+
+    .hold-ring-bg {
+      fill: none;
+      stroke: #EFE3D4;
+      stroke-width: 4;
+    }
+
+    .hold-ring-progress {
+      fill: none;
+      stroke: var(--coral-btn);
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-dasharray: 94.25;
+      stroke-dashoffset: 94.25;
+    }
+
+    .hold-icon {
+      font-size: 1.05rem;
+      z-index: 1;
+    }
+
+    .top-center-btns {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* 再聽一次大按鈕 */
+    .replay-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--blue-btn);
+      color: #FFFFFF;
+      border: 3px solid #FFFFFF;
+      border-radius: 999px;
+      padding: 10px 24px;
+      font-size: 1.15rem;
+      font-weight: 900;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 5px 0 var(--blue-btn-dark), 0 8px 16px rgba(63, 143, 210, 0.25);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .replay-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 var(--blue-btn-dark);
+    }
+
+    .guide-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #FFFDF9;
+      color: var(--brown-dark);
+      border: 3px solid #D9C5B2;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #E5D4C0;
+      transition: transform 0.12s ease;
+    }
+
+    .guide-btn:active {
+      transform: translateY(3px);
+    }
+
+    /* 進度星星列 */
+    .progress-dots {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: #FFFDF9;
+      border: 3px solid #E5D4C0;
+      padding: 8px 14px;
+      border-radius: 999px;
+      box-shadow: 0 4px 10px rgba(92, 58, 33, 0.08);
+    }
+
+    .prog-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #F0E6D8;
+      border: 2.5px solid #D9C5B2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      color: #A06400;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .prog-dot.done {
+      background: #FFD166;
+      border-color: #E09F3E;
+      transform: scale(1.1);
+    }
+
+    .prog-dot.current {
+      background: #FFF5D6;
+      border-color: var(--coral-btn);
+      box-shadow: 0 0 0 3px rgba(255, 123, 84, 0.25);
+    }
+
+    /* ==========================================================================
+       3. 目標提示區（小熊店長 + 立體小熊耳大數字卡 + 溫柔提示氣泡）
+       ========================================================================== */
+    .prompt-area {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(16px, 3vw, 36px);
+      width: 100%;
+      flex-shrink: 0;
+      position: relative;
+      margin: 4px 0;
+    }
+
+    .bear-mascot-wrap {
+      position: relative;
+      width: clamp(96px, 12.5vw, 142px);
+      height: clamp(96px, 12.5vw, 142px);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bear-svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 6px 10px rgba(92, 58, 33, 0.14));
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .bear-svg.state-idle { animation: bearFloat 3s ease-in-out infinite; }
+    .bear-svg.state-happy { animation: bearNod 0.45s ease-in-out; }
+    .bear-svg.state-celebrate { animation: bearJump 0.55s ease-in-out infinite; }
+    .bear-svg.state-encourage { animation: bearTilt 0.6s ease-in-out; }
+
+    @keyframes bearFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes bearNod {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.08, 0.94) translateY(3px); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes bearJump {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      30% { transform: translateY(-12px) rotate(-4deg); }
+      70% { transform: translateY(-12px) rotate(4deg); }
+    }
+
+    @keyframes bearTilt {
+      0%, 100% { transform: rotate(0deg); }
+      35% { transform: rotate(-8deg); }
+      70% { transform: rotate(6deg); }
+    }
+
+    /* 立體大數字卡（可愛小熊耳造型點餐牌） */
+    .number-card {
+      position: relative;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFF9F2 100%);
+      border: 5px solid var(--brown-dark);
+      border-radius: var(--radius-lg);
+      padding: 10px 36px;
+      min-width: clamp(190px, 25vw, 280px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      box-shadow: 0 8px 0 #E5CBB0, var(--shadow-soft);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .number-card::before,
+    .number-card::after {
+      content: "";
+      position: absolute;
+      top: -16px;
+      width: 30px;
+      height: 24px;
+      background: #EBC6A1;
+      border: 4.5px solid var(--brown-dark);
+      border-bottom: none;
+      border-radius: 50% 50% 0 0;
+      box-shadow: inset 0 5px 0 #FFE3C8;
+      z-index: -1;
+    }
+
+    .number-card::before { left: 26px; transform: rotate(-10deg); }
+    .number-card::after { right: 26px; transform: rotate(10deg); }
+
+    .number-card:active {
+      transform: scale(0.96);
+    }
+
+    .number-card.pop {
+      animation: cardPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes cardPop {
+      0% { transform: scale(0.92); }
+      50% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+
+    .number-card-label {
+      font-size: clamp(1.1rem, 2vw, 1.45rem);
+      font-weight: 700;
+      color: var(--brown-mid);
+      line-height: 1.3;
+    }
+
+    .number-card-digit {
+      font-size: clamp(3.4rem, 6.2vw, 5rem);
+      font-weight: 900;
+      color: var(--coral-btn);
+      line-height: 1;
+      text-shadow: 3px 3px 0 #FFE1D6;
+    }
+
+    /* 溫柔提示氣泡 */
+    .feedback-bubble {
+      position: absolute;
+      top: -10px;
+      right: clamp(4px, 3vw, 40px);
+      background: #FFFDF7;
+      border: 4px solid #FFB703;
+      color: var(--brown-dark);
+      padding: 10px 22px;
+      border-radius: 24px;
+      font-size: clamp(1.05rem, 1.8vw, 1.35rem);
+      font-weight: 900;
+      box-shadow: 0 6px 16px rgba(255, 183, 3, 0.25);
+      opacity: 0;
+      transform: translateY(10px) scale(0.9);
+      pointer-events: none;
+      transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 15;
+    }
+
+    .feedback-bubble.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .feedback-bubble.success {
+      border-color: var(--green-btn);
+      background: #F0FFF6;
+      color: #216E4E;
+    }
+
+    /* ==========================================================================
+       4. 橫向連排五格飲料杯架區
+       ========================================================================== */
+    .tray-section {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 0;
+      padding: 4px 0;
+    }
+
+    .instruction-banner {
+      background: rgba(255, 253, 249, 0.94);
+      border: 2.5px solid #E5D4C0;
+      border-radius: 999px;
+      padding: 7px 22px;
+      font-size: clamp(0.95rem, 1.6vw, 1.2rem);
+      font-weight: 700;
+      color: var(--brown-mid);
+      text-align: center;
+      box-shadow: 0 3px 8px rgba(92, 58, 33, 0.06);
+    }
+
+    .cup-tray {
+      width: 100%;
+      max-width: 1040px;
+      background: linear-gradient(180deg, #F5D7B8 0%, var(--tray-wood) 65%, var(--tray-wood-dark) 100%);
+      border: 6px solid var(--brown-dark);
+      border-radius: 38px;
+      padding: clamp(16px, 2.3vw, 28px) clamp(14px, 2.5vw, 32px);
+      box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.55), 0 11px 0 #B8865B, 0 16px 26px rgba(92, 58, 33, 0.18);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: clamp(10px, 1.8vw, 22px);
+      position: relative;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.12s ease, opacity 0.2s ease;
+    }
+
+    /* 木質杯架角落可愛小爪印裝飾 */
+    .cup-tray::before,
+    .cup-tray::after {
+      content: "🐾";
+      position: absolute;
+      top: 8px;
+      font-size: 1rem;
+      opacity: 0.34;
+      pointer-events: none;
+    }
+    .cup-tray::before { left: 14px; transform: rotate(-16deg); }
+    .cup-tray::after { right: 14px; transform: rotate(16deg); }
+
+    .cup-tray:active:not(.cooling):not(.cleared) {
+      transform: scale(0.992);
+    }
+
+    .cup-tray.cooling,
+    .cup-tray.cleared {
+      cursor: default;
+    }
+
+    .tray-cooldown-bar {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 8px;
+      width: 0%;
+      background: rgba(255, 255, 255, 0.85);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .cup-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+    }
+
+    .cup-hole {
+      width: clamp(72px, 12vw, 134px);
+      height: clamp(72px, 12vw, 134px);
+      border-radius: 50%;
+      background: var(--tray-slot-empty);
+      border: 5px solid var(--brown-dark);
+      box-shadow: inset 0 10px 16px rgba(92, 58, 33, 0.18), 0 4px 0 rgba(255, 255, 255, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform 0.2s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .cup-hole::after {
+      content: "";
+      position: absolute;
+      inset: 11px;
+      border-radius: 50%;
+      border: 3.5px dashed rgba(139, 94, 60, 0.22);
+      pointer-events: none;
+    }
+
+    /* 有黃色提示（鷹架引導）模式樣式 */
+    .cup-slot.scaffold-target .cup-hole {
+      background: var(--scaffold-bg);
+      box-shadow: inset 0 8px 14px rgba(224, 159, 62, 0.2), 0 0 0 5px rgba(255, 209, 102, 0.45);
+    }
+
+    .cup-slot.scaffold-target .cup-hole::after {
+      border: 4.5px dashed #F4A261;
+    }
+
+    .cup-slot.scaffold-inactive .cup-hole {
+      background: var(--tray-slot-gray);
+      opacity: 0.72;
+    }
+
+    /* 已放入球時移除虛線，並顯示可點擊拿出提示 */
+    .cup-slot.filled .cup-hole {
+      cursor: pointer;
+    }
+
+    .cup-slot.filled .cup-hole::after {
+      display: none;
+    }
+
+    /* 多放球時引導點擊最後一顆球拿出（溫和暖金光環，無紅色） */
+    .cup-slot.ball-guide-glow .cup-hole {
+      box-shadow: 0 0 0 8px rgba(255, 209, 102, 0.75), 0 0 22px rgba(255, 194, 51, 0.8);
+      animation: softGoldPulse 0.9s ease-in-out infinite;
+    }
+
+    @keyframes softGoldPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    .ball-in-slot {
+      width: 86%;
+      height: 86%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 5px 6px rgba(92, 58, 33, 0.22));
+    }
+
+    .ball-drop-anim {
+      animation: ballDropIn 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes ballDropIn {
+      0% { transform: translateY(-48px) scale(0.7); opacity: 0.2; }
+      65% { transform: translateY(5px) scale(1.08, 0.92); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .celebrate-bounce {
+      animation: celebrateHop 0.65s ease-in-out infinite;
+    }
+
+    @keyframes celebrateHop {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .slot-label {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #FFFDF8;
+      border: 3px solid var(--brown-dark);
+      color: var(--brown-dark);
+      font-size: 1.15rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 0 rgba(92, 58, 33, 0.16);
+    }
+
+    /* ==========================================================================
+       5. 底部特大服務鈴操作區（延續教室「按鈴表示放好了」儀式）
+       ========================================================================== */
+    .controls-area {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      flex-shrink: 0;
+      padding: 6px 0 4px;
+    }
+
+    .action-btn {
+      position: relative;
+      overflow: hidden;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.2s ease;
+    }
+
+    .action-btn:disabled,
+    .action-btn.cooling {
+      cursor: default;
+    }
+
+    /* 特大立體金色服務鈴大按鈕 */
+    .service-bell-btn {
+      min-width: clamp(300px, 46vw, 480px);
+      padding: clamp(12px, 1.8vw, 18px) clamp(26px, 3.6vw, 44px);
+      gap: clamp(14px, 2.2vw, 24px);
+      background: linear-gradient(180deg, #FFF3B0 0%, var(--bell-gold) 52%, #F4A618 100%);
+      border: 5px solid var(--brown-dark);
+      border-radius: 999px;
+      color: var(--brown-dark);
+      box-shadow:
+        inset 0 5px 0 rgba(255, 255, 255, 0.7),
+        0 10px 0 var(--bell-gold-dark),
+        0 16px 28px rgba(92, 58, 33, 0.22);
+    }
+
+    .service-bell-btn:active:not(:disabled):not(.cooling) {
+      transform: translateY(7px);
+      box-shadow:
+        inset 0 4px 0 rgba(255, 255, 255, 0.5),
+        0 3px 0 var(--bell-gold-dark),
+        0 6px 12px rgba(92, 58, 33, 0.2);
+    }
+
+    .service-bell-icon-wrap {
+      width: clamp(66px, 8.5vw, 94px);
+      height: clamp(56px, 7.2vw, 80px);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 4px 4px rgba(92, 58, 33, 0.16));
+    }
+
+    .service-bell-text {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      line-height: 1.2;
+    }
+
+    .service-bell-main {
+      font-size: clamp(1.6rem, 3vw, 2.3rem);
+      font-weight: 900;
+      color: var(--brown-dark);
+      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    .service-bell-sub {
+      font-size: clamp(0.95rem, 1.5vw, 1.15rem);
+      font-weight: 700;
+      color: #7A4B1A;
+      margin-top: 2px;
+    }
+
+    /* 按鈴搖晃與頂部按壓動畫 */
+    .service-bell-btn.bell-ringing .service-bell-icon-wrap {
+      animation: bellShake 0.48s ease-in-out;
+    }
+
+    .service-bell-btn.bell-ringing .bell-plunger {
+      transform: translateY(5px);
+    }
+
+    .bell-plunger {
+      transition: transform 0.12s ease;
+    }
+
+    @keyframes bellShake {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-10deg) scale(1.08); }
+      45% { transform: rotate(10deg) scale(1.08); }
+      70% { transform: rotate(-6deg) scale(1.03); }
+    }
+
+    /* 下一題大按鈕 */
+    .btn-next {
+      min-width: clamp(240px, 34vw, 340px);
+      padding: 16px 38px;
+      gap: 14px;
+      background: linear-gradient(180deg, #6BD49D 0%, var(--green-btn) 100%);
+      border: 5px solid var(--brown-dark);
+      border-radius: 999px;
+      color: #FFFFFF;
+      font-size: clamp(1.5rem, 2.6vw, 2rem);
+      font-weight: 900;
+      box-shadow:
+        inset 0 4px 0 rgba(255, 255, 255, 0.45),
+        0 9px 0 var(--green-btn-dark),
+        0 14px 24px rgba(59, 148, 107, 0.28);
+    }
+
+    .btn-next:active {
+      transform: translateY(6px);
+      box-shadow: 0 3px 0 var(--green-btn-dark);
+    }
+
+    .cooldown-bar {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 7px;
+      width: 0%;
+      background: rgba(255, 255, 255, 0.8);
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       6. 彈窗樣式（家長操作說明 / 老師設定 / 回合頒獎台）
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(92, 58, 33, 0.45);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 680px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: #FFFDF8;
+      border: 5px solid var(--brown-dark);
+      border-radius: 32px;
+      padding: 24px 28px;
+      box-shadow: 0 14px 36px rgba(92, 58, 33, 0.28);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 3px dashed #EBD9C5;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--brown-dark);
+    }
+
+    .close-modal-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 3px solid #E5D4C0;
+      background: #FFF5E8;
+      color: var(--brown-dark);
+      font-size: 1.2rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .guide-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .guide-item {
+      background: #FFF7EA;
+      border: 3px solid #F0DFC8;
+      border-radius: 20px;
+      padding: 14px 18px;
+      font-size: 1.05rem;
+      line-height: 1.65;
+      color: var(--brown-dark);
+    }
+
+    .guide-item strong {
+      display: block;
+      font-size: 1.15rem;
+      color: #D15B34;
+      margin-bottom: 4px;
+    }
+
+    .guide-item strong.inline-strong {
+      display: inline;
+      font-size: inherit;
+      color: var(--brown-dark);
+      margin-bottom: 0;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .setting-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .setting-item.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .setting-label {
+      font-size: 0.98rem;
+      font-weight: 900;
+      color: var(--brown-dark);
+    }
+
+    .setting-input,
+    .setting-select {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 3px solid #DFCBB6;
+      background: #FFFFFF;
+      color: var(--brown-dark);
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: inherit;
+    }
+
+    .toggle-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFF6E9;
+      border: 2.5px solid #E5D4C0;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-footer {
+      margin-top: 20px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn-save {
+      background: var(--coral-btn);
+      color: #FFFFFF;
+      border: 3.5px solid var(--brown-dark);
+      border-radius: 999px;
+      padding: 12px 28px;
+      font-size: 1.12rem;
+      font-weight: 900;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 5px 0 var(--coral-btn-dark);
+    }
+
+    .btn-save:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--coral-btn-dark);
+    }
+
+    /* 結算頒獎台 */
+    .summary-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .trophy-stars {
+      font-size: 2.2rem;
+      letter-spacing: 6px;
+    }
+
+    .summary-title {
+      margin: 4px 0 0;
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: var(--coral-btn);
+    }
+
+    .summary-sub {
+      margin: 0 0 8px;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--brown-mid);
+    }
+
+    .teacher-record-details {
+      width: 100%;
+      margin-top: 14px;
+      background: #FFF7EC;
+      border: 3px solid #EBD9C5;
+      border-radius: 18px;
+      padding: 12px 14px;
+      text-align: left;
+    }
+
+    .teacher-record-details summary {
+      font-weight: 900;
+      cursor: pointer;
+      color: var(--brown-dark);
+    }
+
+    .round-kpi-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .kpi-card {
+      background: #FFFFFF;
+      border: 2px solid #EBD9C5;
+      border-radius: 14px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .kpi-card.highlight {
+      background: #EDFFF4;
+      border-color: #74C69D;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--brown-mid);
+    }
+
+    .kpi-value {
+      font-size: 1.18rem;
+      font-weight: 900;
+      color: var(--brown-dark);
+      margin-top: 2px;
+    }
+
+    .kpi-card.highlight .kpi-value {
+      color: #216E4E;
+    }
+
+    .record-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    .record-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      background: #FFFFFF;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .record-table th,
+    .record-table td {
+      border: 1.5px solid #EBD9C5;
+      padding: 6px 8px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .record-table th {
+      background: #FDEBD2;
+      font-weight: 900;
+    }
+
+    .export-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .btn-small {
+      background: #FFFFFF;
+      border: 2.5px solid var(--brown-mid);
+      color: var(--brown-dark);
+      border-radius: 12px;
+      padding: 6px 14px;
+      font-size: 0.92rem;
+      font-weight: 900;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .sync-status {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--brown-mid);
+    }
+
+    /* ==========================================================================
+       7. 響應式微調（平板直向 / 較小螢幕）
+       ========================================================================== */
+    @media (max-width: 760px) {
+      .settings-grid {
+        grid-template-columns: 1fr;
+      }
+      .round-kpi-bar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .top-bar {
+        justify-content: center;
+      }
+      .feedback-bubble {
+        position: static;
+        margin-top: 4px;
+      }
+      .prompt-area {
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .cup-tray {
+        border-radius: 26px;
+        gap: 8px;
+        padding: 14px 10px;
+      }
+      .cup-hole {
+        width: clamp(54px, 15vw, 84px);
+        height: clamp(54px, 15vw, 84px);
+        border-width: 4px;
+      }
+      .slot-label {
+        width: 28px;
+        height: 28px;
+        font-size: 0.98rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 慶祝彩帶畫布 -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- 可愛點心飲料店條紋遮陽棚與背景小點綴 -->
+  <div class="cafe-awning" aria-hidden="true"></div>
+  <div class="bg-deco d1" aria-hidden="true">🧁</div>
+  <div class="bg-deco d2" aria-hidden="true">🧋</div>
+  <div class="bg-deco d3" aria-hidden="true">🍓</div>
+  <div class="bg-deco d4" aria-hidden="true">⭐</div>
+
+  <div class="app-shell">
+    <!-- 1. 頂部極簡列 -->
+    <header class="top-bar">
+      <button id="settingsHoldBtn" class="settings-hold-btn" aria-label="長按兩秒開啟老師設定">
+        <span class="hold-ring-wrap">
+          <svg class="hold-ring-svg" viewBox="0 0 36 36">
+            <circle class="hold-ring-bg" cx="18" cy="18" r="15"></circle>
+            <circle id="holdRingProgress" class="hold-ring-progress" cx="18" cy="18" r="15"></circle>
+          </svg>
+          <span class="hold-icon">⚙️</span>
+        </span>
+        <span>長按2秒設定</span>
+      </button>
+
+      <div class="top-center-btns">
+        <button id="replayBtn" class="replay-btn">
+          <span>🔊</span>
+          <span>再聽一次</span>
+        </button>
+        <button id="openGuideBtn" class="guide-btn">
+          <span>📖</span>
+          <span>操作說明</span>
+        </button>
+      </div>
+
+      <div id="progressDots" class="progress-dots" aria-label="作答進度"></div>
+    </header>
+
+    <!-- 2. 目標提示區（小熊店長 + 立體小熊耳大數字卡 + 溫柔氣泡） -->
+    <section class="prompt-area">
+      <div id="bearMascotContainer" class="bear-mascot-wrap" aria-hidden="true"></div>
+      <div id="numberCard" class="number-card" role="button" tabindex="0" aria-label="目標數字卡，點擊可再唸一次"></div>
+      <div id="feedbackBubble" class="feedback-bubble" aria-live="polite"></div>
+    </section>
+
+    <!-- 3. 橫向連排五格飲料杯架（直接點擊空格放球、點擊球球拿出） -->
+    <main class="tray-section">
+      <div id="instructionBanner" class="instruction-banner">
+        操作說明：依上方數字點空格放球、點球拿出來，放完按大服務鈴「叮！」
+      </div>
+      <div id="cupTray" class="cup-tray" role="group" aria-label="五格飲料杯架，點空格放球，點球球拿出來">
+        <div id="trayCooldownBar" class="tray-cooldown-bar"></div>
+      </div>
+    </main>
+
+    <!-- 4. 底部特大服務鈴操作區 -->
+    <footer id="controlsArea" class="controls-area">
+      <button id="btnCheck" class="action-btn service-bell-btn" aria-label="放好了，按服務鈴">
+        <span class="service-bell-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 110 92" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <!-- 音符閃亮小光芒 -->
+            <path d="M16 26 L8 18" stroke="#FF7B54" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M22 14 L18 5" stroke="#FF7B54" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M94 26 L102 18" stroke="#FF7B54" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M88 14 L92 5" stroke="#FF7B54" stroke-width="4.5" stroke-linecap="round"/>
+            <!-- 頂部可下壓小紅鈕 -->
+            <g class="bell-plunger">
+              <rect x="49" y="16" width="12" height="12" fill="#E5B25D" stroke="#5C3A21" stroke-width="3.5"/>
+              <rect x="38" y="8" width="34" height="12" rx="6" fill="#FF7B54" stroke="#5C3A21" stroke-width="4"/>
+              <ellipse cx="49" cy="12" rx="6" ry="2.2" fill="#FFF" opacity="0.55"/>
+            </g>
+            <!-- 金色圓頂鈴身 -->
+            <path d="M18 68 C18 32, 34 24, 55 24 C76 24, 92 32, 92 68 Z" fill="#FFD166" stroke="#5C3A21" stroke-width="4.5"/>
+            <!-- 鈴身亮澤反光 -->
+            <path d="M31 58 C31 40, 40 33, 50 32" stroke="#FFF9E0" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.85"/>
+            <!-- 可愛小熊微笑臉在鈴身上 -->
+            <circle cx="46" cy="52" r="3.4" fill="#5C3A21"/>
+            <circle cx="64" cy="52" r="3.4" fill="#5C3A21"/>
+            <ellipse cx="39" cy="56" rx="4" ry="2.4" fill="#FF8FA3" opacity="0.7"/>
+            <ellipse cx="71" cy="56" rx="4" ry="2.4" fill="#FF8FA3" opacity="0.7"/>
+            <path d="M51 56 Q55 61 59 56" stroke="#5C3A21" stroke-width="3" stroke-linecap="round" fill="none"/>
+            <!-- 咖啡色穩固底座 -->
+            <rect x="10" y="66" width="90" height="16" rx="8" fill="#8B5E3C" stroke="#5C3A21" stroke-width="4.5"/>
+            <rect x="18" y="70" width="74" height="4" rx="2" fill="#B6845E" opacity="0.65"/>
+          </svg>
+        </span>
+        <span class="service-bell-text">
+          <span class="service-bell-main">放好了！按鈴</span>
+          <span class="service-bell-sub">🔔 叮叮！呼叫小熊店長</span>
+        </span>
+        <span class="cooldown-bar"></span>
+      </button>
+
+      <!-- 過關後：下一題大按鈕 -->
+      <button id="btnNext" class="action-btn btn-next hidden">
+        <span>下一題</span><span>➡️</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- 家長操作說明彈窗（僅保留第 1、2 點） -->
+  <div id="guideModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 class="modal-title">📖 家長操作說明</h2>
+        <button id="closeGuideBtn" class="close-modal-btn" aria-label="關閉">✕</button>
+      </div>
+      <ul class="guide-list">
+        <li class="guide-item">
+          <strong>1. 點空格放球、點球拿出來、按大鈴鐺完成</strong>
+          請引導孩子看上方的大數字卡，點擊杯架空位就會從第 1 格依序往右放進點心球並報數；若不小心多放了，直接<strong class="inline-strong">點一下杯架裡的球球</strong>就可以拿出來。放完數量後，按下下方特大的「<strong class="inline-strong">🔔 放好了！按鈴</strong>」即可呼叫小熊店長檢查！
+        </li>
+        <li class="guide-item">
+          <strong>2. 兩種練習模式（有黃色提示 ／ 沒有黃色提示）</strong>
+          「有黃色提示」會在目標數量的杯架格內顯示柔和黃色虛線圈，幫助孩子知道要放到哪裡停；熟練後可切換為「沒有黃色提示」，練習獨立數數與停手。
+        </li>
+      </ul>
+      <div class="modal-footer">
+        <button id="confirmGuideBtn" class="btn-save">👍 我知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 教師設定彈窗 -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 class="modal-title">⚙️ 老師設定與防誤觸調整</h2>
+        <button id="closeSettingsBtn" class="close-modal-btn" aria-label="關閉">✕</button>
+      </div>
+
+      <div class="settings-grid">
+        <div class="setting-item">
+          <label class="setting-label" for="setStudentName">👧 學生姓名 / 代號</label>
+          <input id="setStudentName" class="setting-input" type="text" placeholder="例如：小寶" />
+        </div>
+
+        <div class="setting-item">
+          <label class="setting-label" for="setMode">🎯 練習模式</label>
+          <select id="setMode" class="setting-select">
+            <option value="yellow_hint">有黃色提示（鷹架引導）</option>
+            <option value="no_hint">沒有黃色提示（獨立數數）</option>
+          </select>
+        </div>
+
+        <div class="setting-item">
+          <label class="setting-label" for="setRange">🔢 練習數字範圍</label>
+          <select id="setRange" class="setting-select">
+            <option value="3">1 ～ 3（初階建立）</option>
+            <option value="5">1 ～ 5（完整練習）</option>
+          </select>
+        </div>
+
+        <div class="setting-item">
+          <label class="setting-label" for="setRounds">⭐ 每回合題數</label>
+          <select id="setRounds" class="setting-select">
+            <option value="3">3 題（快速練習）</option>
+            <option value="5">5 題（標準建議）</option>
+            <option value="10">10 題（精熟挑戰）</option>
+          </select>
+        </div>
+
+        <div class="setting-item">
+          <label class="setting-label" for="setTheme">🍬 可愛球體主題</label>
+          <select id="setTheme" class="setting-select">
+            <option value="bear">🐻 馬卡龍小熊球</option>
+            <option value="fruit">🍓 繽紛水果球</option>
+            <option value="star">⭐ 軟萌星星球</option>
+            <option value="boba">🧋 可愛珍珠球</option>
+          </select>
+        </div>
+
+        <div class="setting-item">
+          <label class="setting-label" for="setCheckMode">🔔 過關檢查模式</label>
+          <select id="setCheckMode" class="setting-select">
+            <option value="manual">手動按「大服務鈴」（訓練停止點）</option>
+            <option value="auto">自動過關（放滿目標數即過關）</option>
+          </select>
+        </div>
+
+        <div class="setting-item">
+          <label class="setting-label" for="setCooldown">🛡️ 防連點冷卻時間</label>
+          <select id="setCooldown" class="setting-select">
+            <option value="500">0.5 秒（輕度防誤觸）</option>
+            <option value="800">0.8 秒（標準建議）</option>
+            <option value="1200">1.2 秒（高張力防連點）</option>
+          </select>
+        </div>
+
+        <div class="setting-item">
+          <span class="setting-label">🔊 音效與小熊語音</span>
+          <div class="toggle-row">
+            <label class="toggle-chip">
+              <input id="setSoundFx" type="checkbox" /> 叮咚與按鈴音效
+            </label>
+            <label class="toggle-chip">
+              <input id="setSpeech" type="checkbox" /> 🐻 小熊語音報數
+            </label>
+          </div>
+        </div>
+
+        <div class="setting-item full-width">
+          <label class="setting-label" for="setGasUrl">📊 Google Apps Script 紀錄網址（選填，每回合結束自動寫入 Google Sheets）</label>
+          <input id="setGasUrl" class="setting-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="saveSettingsBtn" class="btn-save">💾 儲存並開始新回合</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 回合結算頒獎台彈窗 -->
+  <div id="summaryModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="summary-content">
+        <div class="trophy-stars">⭐ 🏆 ⭐</div>
+        <div id="summaryBearWrap" style="width:120px;height:120px;"></div>
+        <h2 class="summary-title" id="summaryTitle">小寶太棒了！全部完成！</h2>
+        <p class="summary-sub" id="summarySub">你幫小熊店長放好了所有點心球！</p>
+
+        <button id="playAgainBtn" class="action-btn btn-next" style="margin-top:6px;">
+          <span>🔄</span><span>再玩一次</span>
+        </button>
+
+        <details class="teacher-record-details">
+          <summary>👩‍🏫 老師檢視作答紀錄 / 匯出 CSV</summary>
+          <div id="roundKpiBar" class="round-kpi-bar"></div>
+          <div class="record-table-wrap">
+            <table class="record-table" id="recordTable">
+              <thead>
+                <tr>
+                  <th>日期時間</th>
+                  <th>學生姓名</th>
+                  <th>模式</th>
+                  <th>題目數字</th>
+                  <th>一次放對</th>
+                  <th>超放顆數</th>
+                  <th>點球拿出次數</th>
+                  <th>耗時(秒)</th>
+                </tr>
+              </thead>
+              <tbody id="recordTableBody"></tbody>
+            </table>
+          </div>
+          <div class="export-actions">
+            <button id="copyTableBtn" class="btn-small">📋 一鍵複製表格</button>
+            <button id="downloadCsvBtn" class="btn-small">⬇️ 下載 CSV</button>
+            <span id="syncStatusText" class="sync-status"></span>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. 預設設定與狀態管理
+       ========================================================================== */
+    const STORAGE_KEY = 'bear_cup_tray_settings_v2';
+
+    const DEFAULT_SETTINGS = {
+      studentName: '小寶',
+      mode: 'yellow_hint',   // yellow_hint | no_hint
+      range: 5,              // 3 | 5
+      rounds: 5,             // 3 | 5 | 10
+      theme: 'bear',         // bear | fruit | star | boba
+      checkMode: 'manual',   // manual | auto
+      cooldown: 800,         // 500 | 800 | 1200
+      soundFx: true,
+      speech: true,
+      gasUrl: 'https://script.google.com/macros/s/AKfycbzEoaLBSa-ek81cmEZGJY_2fszfDLmrVQxAlEDqemkkbfvpB6Tv_BwGeA1TIHrVV2ZmFA/exec'
+    };
+
+    let settings = loadSettings();
+
+    const state = {
+      currentRoundIndex: 0,
+      roundQuestions: [],
+      targetNumber: 3,
+      placedCount: 0,
+      questionStartTime: 0,
+      hadWrongCheck: false,
+      maxOverPlaced: 0,
+      removeCount: 0,
+      roundCleared: false,
+      isCooling: false,
+      isSpeakingCount: false,
+      pendingCelebrateTimer: null,
+      records: [],
+      sessionUploaded: false,
+      syncStatusMessage: ''
+    };
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+          if (parsed.mode !== 'yellow_hint' && parsed.mode !== 'no_hint') {
+            parsed.mode = 'yellow_hint';
+          }
+          // 若舊版快取尚未填入網址，自動套用內建的 Google Sheets 紀錄網址
+          if (!parsed.gasUrl || !parsed.gasUrl.trim()) {
+            parsed.gasUrl = DEFAULT_SETTINGS.gasUrl;
+          }
+          return parsed;
+        }
+      } catch (e) {
+        console.warn('無法讀取 localStorage:', e);
+      }
+      return { ...DEFAULT_SETTINGS };
+    }
+
+    function saveSettingsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+      } catch (e) {
+        console.warn('無法儲存 localStorage:', e);
+      }
+    }
+
+    /* ==========================================================================
+       2. 內嵌精緻 SVG：小熊店長與 4 種可愛球體主題
+       ========================================================================== */
+    function renderBearSVG(mood = 'idle') {
+      const leftArm = mood === 'celebrate'
+        ? '<path d="M24 88 Q10 62 22 46" stroke="#C68B59" stroke-width="14" stroke-linecap="round" fill="none"/><path d="M24 88 Q10 62 22 46" stroke="#5C3A21" stroke-width="3.5" stroke-linecap="round" fill="none"/>'
+        : '<ellipse cx="26" cy="96" rx="11" ry="9" fill="#C68B59" stroke="#5C3A21" stroke-width="3.5"/>';
+      const rightArm = mood === 'celebrate'
+        ? '<path d="M116 88 Q130 62 118 46" stroke="#C68B59" stroke-width="14" stroke-linecap="round" fill="none"/><path d="M116 88 Q130 62 118 46" stroke="#5C3A21" stroke-width="3.5" stroke-linecap="round" fill="none"/>'
+        : '<ellipse cx="114" cy="96" rx="11" ry="9" fill="#C68B59" stroke="#5C3A21" stroke-width="3.5"/>';
+
+      let eyes = '';
+      let mouth = '';
+      if (mood === 'happy' || mood === 'celebrate') {
+        eyes = `
+          <path d="M46 66 Q53 58 60 66" stroke="#5C3A21" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <path d="M80 66 Q87 58 94 66" stroke="#5C3A21" stroke-width="4" stroke-linecap="round" fill="none"/>
+        `;
+        mouth = `<path d="M62 80 Q70 90 78 80" stroke="#5C3A21" stroke-width="3.5" stroke-linecap="round" fill="#FF8FA3"/>`;
+      } else if (mood === 'encourage') {
+        eyes = `
+          <circle cx="53" cy="65" r="5" fill="#5C3A21"/>
+          <circle cx="51.5" cy="63" r="1.8" fill="#FFF"/>
+          <circle cx="87" cy="65" r="5" fill="#5C3A21"/>
+          <circle cx="85.5" cy="63" r="1.8" fill="#FFF"/>
+        `;
+        mouth = `<path d="M64 81 Q70 86 76 81" stroke="#5C3A21" stroke-width="3.5" stroke-linecap="round" fill="none"/>`;
+      } else {
+        eyes = `
+          <circle cx="53" cy="65" r="5.5" fill="#5C3A21"/>
+          <circle cx="51" cy="63" r="2" fill="#FFF"/>
+          <circle cx="87" cy="65" r="5.5" fill="#5C3A21"/>
+          <circle cx="85" cy="63" r="2" fill="#FFF"/>
+        `;
+        mouth = `<path d="M63 79 Q70 86 77 79" stroke="#5C3A21" stroke-width="3.5" stroke-linecap="round" fill="none"/>`;
+      }
+
+      const sparkles = mood === 'celebrate'
+        ? `<text x="6" y="34" font-size="20">✨</text><text x="114" y="34" font-size="20">✨</text>`
+        : '';
+
+      return `
+        <svg class="bear-svg state-${mood}" viewBox="0 0 140 135" xmlns="http://www.w3.org/2000/svg">
+          ${sparkles}
+          <!-- 可愛圍裙身體 -->
+          <rect x="34" y="88" width="72" height="40" rx="20" fill="#52B788" stroke="#5C3A21" stroke-width="4"/>
+          <path d="M52 92 L88 92 L84 126 L56 126 Z" fill="#FFF9F0" stroke="#5C3A21" stroke-width="3"/>
+          <!-- 圍裙小愛心與可愛蝴蝶結 -->
+          <path d="M70 113 C64 108, 62 103, 66 101 C68 100, 70 102, 70 103 C70 102, 72 100, 74 101 C78 103, 76 108, 70 113 Z" fill="#FF7B54"/>
+          <polygon points="58,92 70,97 58,102" fill="#FF9EAA" stroke="#5C3A21" stroke-width="2.2" stroke-linejoin="round"/>
+          <polygon points="82,92 70,97 82,102" fill="#FF9EAA" stroke="#5C3A21" stroke-width="2.2" stroke-linejoin="round"/>
+          <circle cx="70" cy="97" r="4" fill="#FFD166" stroke="#5C3A21" stroke-width="2.2"/>
+          <!-- 耳朵 -->
+          <circle cx="34" cy="36" r="18" fill="#C68B59" stroke="#5C3A21" stroke-width="4"/>
+          <circle cx="34" cy="36" r="9.5" fill="#FFD5C2"/>
+          <circle cx="106" cy="36" r="18" fill="#C68B59" stroke="#5C3A21" stroke-width="4"/>
+          <circle cx="106" cy="36" r="9.5" fill="#FFD5C2"/>
+          <!-- 店長可愛小帽帽 -->
+          <path d="M45 28 Q70 5 95 28 Z" fill="#FF7B54" stroke="#5C3A21" stroke-width="3.5"/>
+          <circle cx="70" cy="11" r="5" fill="#FFD166" stroke="#5C3A21" stroke-width="2.5"/>
+          <rect x="41" y="25" width="58" height="9.5" rx="4.8" fill="#FFFDF9" stroke="#5C3A21" stroke-width="3"/>
+          <!-- 頭部 -->
+          <ellipse cx="70" cy="68" rx="44" ry="38" fill="#C68B59" stroke="#5C3A21" stroke-width="4"/>
+          <!-- 腮紅 -->
+          <ellipse cx="38" cy="75" rx="8" ry="5" fill="#FF8FA3" opacity="0.82"/>
+          <ellipse cx="102" cy="75" rx="8" ry="5" fill="#FF8FA3" opacity="0.82"/>
+          <!-- 吻部 -->
+          <ellipse cx="70" cy="77" rx="17" ry="13" fill="#FFF3E4"/>
+          <ellipse cx="70" cy="72" rx="6" ry="4.2" fill="#5C3A21"/>
+          ${eyes}
+          ${mouth}
+          ${leftArm}
+          ${rightArm}
+        </svg>
+      `;
+    }
+
+    function renderBallSVG(index, theme = settings.theme) {
+      const idx = index % 5;
+
+      if (theme === 'bear') {
+        const colors = [
+          { main: '#E09F67', ear: '#F7D7B5' },
+          { main: '#FFADBC', ear: '#FFD9E0' },
+          { main: '#95D5B2', ear: '#D8F3DC' },
+          { main: '#FFD166', ear: '#FFF1C1' },
+          { main: '#8ECAE6', ear: '#D4F1F9' }
+        ];
+        const c = colors[idx];
+        return `
+          <svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="24" cy="24" r="14" fill="${c.main}" stroke="#5C3A21" stroke-width="4"/>
+            <circle cx="24" cy="24" r="7" fill="${c.ear}"/>
+            <circle cx="76" cy="24" r="14" fill="${c.main}" stroke="#5C3A21" stroke-width="4"/>
+            <circle cx="76" cy="24" r="7" fill="${c.ear}"/>
+            <circle cx="50" cy="54" r="38" fill="${c.main}" stroke="#5C3A21" stroke-width="4.5"/>
+            <ellipse cx="36" cy="40" rx="8" ry="4.5" transform="rotate(-25 36 40)" fill="#FFF" opacity="0.45"/>
+            <circle cx="37" cy="53" r="4.5" fill="#5C3A21"/>
+            <circle cx="63" cy="53" r="4.5" fill="#5C3A21"/>
+            <ellipse cx="28" cy="61" rx="5.5" ry="3.5" fill="#FF758F" opacity="0.55"/>
+            <ellipse cx="72" cy="61" rx="5.5" ry="3.5" fill="#FF758F" opacity="0.55"/>
+            <path d="M44 61 Q50 68 56 61" stroke="#5C3A21" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+          </svg>
+        `;
+      }
+
+      if (theme === 'fruit') {
+        const fruits = [
+          { main: '#FF6B6B', leaf: '#52B788' },
+          { main: '#FF9F43', leaf: '#52B788' },
+          { main: '#FFE066', leaf: '#52B788' },
+          { main: '#80ED99', leaf: '#38A3A5' },
+          { main: '#748FFC', leaf: '#52B788' }
+        ];
+        const f = fruits[idx];
+        return `
+          <svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <path d="M50 18 Q64 4 74 16 Q60 26 50 18 Z" fill="${f.leaf}" stroke="#5C3A21" stroke-width="3.5"/>
+            <path d="M50 18 Q36 6 28 18 Q40 26 50 18 Z" fill="${f.leaf}" stroke="#5C3A21" stroke-width="3.5"/>
+            <circle cx="50" cy="56" r="37" fill="${f.main}" stroke="#5C3A21" stroke-width="4.5"/>
+            <ellipse cx="35" cy="40" rx="8" ry="4.5" transform="rotate(-28 35 40)" fill="#FFF" opacity="0.5"/>
+            <circle cx="38" cy="56" r="4.5" fill="#5C3A21"/>
+            <circle cx="62" cy="56" r="4.5" fill="#5C3A21"/>
+            <path d="M44 64 Q50 71 56 64" stroke="#5C3A21" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+          </svg>
+        `;
+      }
+
+      if (theme === 'star') {
+        const colors = ['#FFD166', '#FF9FBF', '#A0E7E5', '#BDB2FF', '#CAFFBF'];
+        const c = colors[idx];
+        return `
+          <svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="50,8 62,35 92,38 69,58 76,88 50,73 24,88 31,58 8,38 38,35"
+                     fill="${c}" stroke="#5C3A21" stroke-width="4.5" stroke-linejoin="round"/>
+            <circle cx="40" cy="50" r="4.2" fill="#5C3A21"/>
+            <circle cx="60" cy="50" r="4.2" fill="#5C3A21"/>
+            <ellipse cx="33" cy="57" rx="4.5" ry="3" fill="#FF758F" opacity="0.55"/>
+            <ellipse cx="67" cy="57" rx="4.5" ry="3" fill="#FF758F" opacity="0.55"/>
+            <path d="M45 57 Q50 63 55 57" stroke="#5C3A21" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+          </svg>
+        `;
+      }
+
+      const bobaColors = ['#6F4E37', '#8D5B4C', '#5C4033', '#A47148', '#7F5539'];
+      const b = bobaColors[idx];
+      return `
+        <svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="50" cy="52" r="39" fill="${b}" stroke="#3D2618" stroke-width="4.5"/>
+          <ellipse cx="34" cy="34" rx="11" ry="6" transform="rotate(-30 34 34)" fill="#FFF" opacity="0.55"/>
+          <circle cx="24" cy="45" r="3.5" fill="#FFF" opacity="0.45"/>
+          <circle cx="38" cy="54" r="4.5" fill="#FFF9F0"/>
+          <circle cx="62" cy="54" r="4.5" fill="#FFF9F0"/>
+          <ellipse cx="29" cy="62" rx="5.5" ry="3.5" fill="#FF9EAA" opacity="0.7"/>
+          <ellipse cx="71" cy="62" rx="5.5" ry="3.5" fill="#FF9EAA" opacity="0.7"/>
+          <path d="M44 62 Q50 68 56 62" stroke="#FFF9F0" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+        </svg>
+      `;
+    }
+
+    /* ==========================================================================
+       3. Web Audio API 可愛木琴與服務鈴音效 + Web Speech API 小熊中文語音
+       ========================================================================== */
+    let audioCtx = null;
+
+    function ensureAudioCtx() {
+      try {
+        if (!audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) audioCtx = new AudioContext();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      } catch (e) {
+        console.warn('音訊初始化失敗:', e);
+      }
+    }
+
+    function playDropTone(num) {
+      if (!settings.soundFx) return;
+      ensureAudioCtx();
+      if (!audioCtx) return;
+
+      const freqs = [523.25, 587.33, 659.25, 698.46, 783.99];
+      const freq = freqs[Math.max(0, Math.min(4, num - 1))];
+      const now = audioCtx.currentTime;
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.03, now + 0.08);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.32, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.36);
+    }
+
+    function playRemoveTone() {
+      if (!settings.soundFx) return;
+      ensureAudioCtx();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(480, now);
+      osc.frequency.exponentialRampToValueAtTime(300, now + 0.16);
+      gain.gain.setValueAtTime(0.22, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.2);
+    }
+
+    // 清脆櫃台服務鈴「叮~~~！」
+    function playServiceBellSound() {
+      if (!settings.soundFx) return;
+      ensureAudioCtx();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+
+      const partials = [
+        { freq: 1318.5, amp: 0.28, decay: 1.05 },
+        { freq: 2637.0, amp: 0.16, decay: 0.72 },
+        { freq: 3640.0, amp: 0.09, decay: 0.45 },
+        { freq: 5120.0, amp: 0.05, decay: 0.25 }
+      ];
+
+      partials.forEach(p => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(p.freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(p.amp, now + 0.006);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + p.decay);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + p.decay + 0.04);
+      });
+    }
+
+    function playSuccessChord() {
+      if (!settings.soundFx) return;
+      ensureAudioCtx();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, idx) => {
+        const start = now + idx * 0.09;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.linearRampToValueAtTime(0.24, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.45);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + 0.48);
+      });
+    }
+
+    let preferredBearVoice = null;
+
+    function resolveBearVoice() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return;
+      const twVoices = voices.filter(v => /zh[-_]?tw/i.test(v.lang));
+      preferredBearVoice =
+        twVoices.find(v => /HsiaoChen|Mei-Jia|Google|Yating|YunJhe/i.test(v.name)) ||
+        twVoices[0] ||
+        voices.find(v => /zh/i.test(v.lang)) ||
+        null;
+    }
+
+    if ('speechSynthesis' in window) {
+      resolveBearVoice();
+      window.speechSynthesis.onvoiceschanged = resolveBearVoice;
+    }
+
+    function speakText(text, options = {}) {
+      const { cancelPrev = true, onDone = null } = options;
+      if (!settings.speech || !('speechSynthesis' in window)) {
+        if (onDone) onDone();
+        return;
+      }
+      try {
+        if (cancelPrev) window.speechSynthesis.cancel();
+        if (!preferredBearVoice) resolveBearVoice();
+
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'zh-TW';
+        if (preferredBearVoice) utter.voice = preferredBearVoice;
+        // 軟萌可愛小熊聲線：高音調 + 溫柔清楚語速
+        utter.rate = 0.92;
+        utter.pitch = 1.48;
+
+        let finished = false;
+        const finishOnce = () => {
+          if (finished) return;
+          finished = true;
+          if (onDone) onDone();
+        };
+
+        utter.onend = finishOnce;
+        utter.onerror = finishOnce;
+        window.speechSynthesis.speak(utter);
+
+        if (onDone) {
+          const fallbackMs = Math.max(900, text.length * 260);
+          setTimeout(finishOnce, fallbackMs);
+        }
+      } catch (e) {
+        console.warn('語音播放失敗:', e);
+        if (onDone) onDone();
+      }
+    }
+
+    /* ==========================================================================
+       4. 彩帶紙屑動畫 (Canvas)
+       ========================================================================== */
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const confettiCtx = confettiCanvas.getContext('2d');
+    let confettiParticles = [];
+    let confettiAnimId = null;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfetti);
+    resizeConfetti();
+
+    function launchConfetti() {
+      const colors = ['#FF7B54', '#FFD166', '#52B788', '#64B5F6', '#FF9EAA', '#BDB2FF'];
+      confettiParticles = [];
+      for (let i = 0; i < 75; i++) {
+        confettiParticles.push({
+          x: Math.random() * confettiCanvas.width,
+          y: -20 - Math.random() * 140,
+          w: 10 + Math.random() * 8,
+          h: 8 + Math.random() * 6,
+          vx: (Math.random() - 0.5) * 4,
+          vy: 3 + Math.random() * 4.5,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.2,
+          color: colors[i % colors.length]
+        });
+      }
+      if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+      animateConfetti();
+    }
+
+    function animateConfetti() {
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      let alive = false;
+      confettiParticles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vRot;
+        if (p.y < confettiCanvas.height + 30) alive = true;
+        confettiCtx.save();
+        confettiCtx.translate(p.x, p.y);
+        confettiCtx.rotate(p.rot);
+        confettiCtx.fillStyle = p.color;
+        confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        confettiCtx.restore();
+      });
+      if (alive) {
+        confettiAnimId = requestAnimationFrame(animateConfetti);
+      } else {
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+    }
+
+    /* ==========================================================================
+       5. DOM 參照與核心遊戲流程
+       ========================================================================== */
+    const bearMascotContainer = document.getElementById('bearMascotContainer');
+    const numberCard = document.getElementById('numberCard');
+    const feedbackBubble = document.getElementById('feedbackBubble');
+    const instructionBanner = document.getElementById('instructionBanner');
+    const cupTray = document.getElementById('cupTray');
+    const trayCooldownBar = document.getElementById('trayCooldownBar');
+    const progressDots = document.getElementById('progressDots');
+    const btnCheck = document.getElementById('btnCheck');
+    const btnNext = document.getElementById('btnNext');
+
+    let bubbleTimer = null;
+
+    function setBearMood(mood) {
+      bearMascotContainer.innerHTML = renderBearSVG(mood);
+    }
+
+    function showFeedback(text, isSuccess = false, duration = 2400) {
+      feedbackBubble.textContent = text;
+      feedbackBubble.classList.toggle('success', isSuccess);
+      feedbackBubble.classList.add('show');
+      clearTimeout(bubbleTimer);
+      if (duration > 0) {
+        bubbleTimer = setTimeout(() => {
+          feedbackBubble.classList.remove('show');
+        }, duration);
+      }
+    }
+
+    function clearGuideGlows() {
+      cupTray.querySelectorAll('.ball-guide-glow').forEach(el => {
+        el.classList.remove('ball-guide-glow');
+      });
+    }
+
+    function triggerCooldown() {
+      state.isCooling = true;
+      const ms = Number(settings.cooldown) || 800;
+
+      cupTray.classList.add('cooling');
+      if (trayCooldownBar) {
+        trayCooldownBar.style.transition = 'none';
+        trayCooldownBar.style.width = '100%';
+        requestAnimationFrame(() => {
+          trayCooldownBar.style.transition = `width ${ms}ms linear`;
+          trayCooldownBar.style.width = '0%';
+        });
+      }
+
+      btnCheck.classList.add('cooling');
+      const bar = btnCheck.querySelector('.cooldown-bar');
+      if (bar) {
+        bar.style.transition = 'none';
+        bar.style.width = '100%';
+        requestAnimationFrame(() => {
+          bar.style.transition = `width ${ms}ms linear`;
+          bar.style.width = '0%';
+        });
+      }
+
+      setTimeout(() => {
+        state.isCooling = false;
+        cupTray.classList.remove('cooling');
+        btnCheck.classList.remove('cooling');
+      }, ms);
+    }
+
+    function generateRoundQuestions() {
+      const total = Number(settings.rounds) || 5;
+      const maxNum = Number(settings.range) || 5;
+      const list = [];
+      let last = -1;
+      for (let i = 0; i < total; i++) {
+        let n = Math.floor(Math.random() * maxNum) + 1;
+        if (maxNum > 1 && n === last) {
+          n = (n % maxNum) + 1;
+        }
+        last = n;
+        list.push(n);
+      }
+      return list;
+    }
+
+    function startNewSession() {
+      state.currentRoundIndex = 0;
+      state.records = [];
+      state.sessionUploaded = false;
+      state.syncStatusMessage = '';
+      state.roundQuestions = generateRoundQuestions();
+      loadCurrentQuestion();
+    }
+
+    function loadCurrentQuestion() {
+      clearTimeout(state.pendingCelebrateTimer);
+      state.roundCleared = false;
+      state.isSpeakingCount = false;
+      state.placedCount = 0;
+      state.hadWrongCheck = false;
+      state.maxOverPlaced = 0;
+      state.removeCount = 0;
+      state.questionStartTime = Date.now();
+      state.targetNumber = state.roundQuestions[state.currentRoundIndex];
+
+      clearGuideGlows();
+      feedbackBubble.classList.remove('show');
+      btnNext.classList.add('hidden');
+      cupTray.classList.remove('cleared');
+      setBearMood('idle');
+      renderProgressDots();
+
+      setupCountQuestionUI();
+      speakCurrentPrompt();
+    }
+
+    function renderProgressDots() {
+      const total = state.roundQuestions.length;
+      progressDots.innerHTML = '';
+      for (let i = 0; i < total; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'prog-dot';
+        if (i < state.currentRoundIndex || (i === state.currentRoundIndex && state.roundCleared)) {
+          dot.classList.add('done');
+          dot.textContent = '★';
+        } else if (i === state.currentRoundIndex) {
+          dot.classList.add('current');
+        }
+        progressDots.appendChild(dot);
+      }
+    }
+
+    function speakCurrentPrompt() {
+      speakText(`請放 ${state.targetNumber} 顆球！`);
+    }
+
+    /* ==========================================================================
+       6. 數量對應介面與邏輯（有黃色提示 ／ 沒有黃色提示）
+       ========================================================================== */
+    function setupCountQuestionUI() {
+      numberCard.innerHTML = `
+        <div class="number-card-label">請放</div>
+        <div class="number-card-digit">${state.targetNumber}</div>
+        <div class="number-card-label">顆球</div>
+      `;
+      numberCard.classList.remove('pop');
+      void numberCard.offsetWidth;
+      numberCard.classList.add('pop');
+
+      instructionBanner.textContent = settings.checkMode === 'auto'
+        ? '操作說明：依上方數字點空格放球、點球球可以拿出來'
+        : '操作說明：依上方數字點空格放球、點球拿出來，放完按大服務鈴「叮！」';
+
+      btnCheck.classList.toggle('hidden', settings.checkMode === 'auto');
+
+      renderCountTray(false);
+      updateCountButtons();
+    }
+
+    function renderCountTray(animateNewest = false) {
+      cupTray.innerHTML = '';
+      for (let i = 1; i <= 5; i++) {
+        const slot = document.createElement('div');
+        slot.className = 'cup-slot';
+        slot.dataset.slotIndex = String(i);
+
+        const isFilled = i <= state.placedCount;
+
+        if (settings.mode === 'yellow_hint') {
+          if (i <= state.targetNumber) slot.classList.add('scaffold-target');
+          else slot.classList.add('scaffold-inactive');
+        }
+
+        if (isFilled) slot.classList.add('filled');
+
+        const hole = document.createElement('div');
+        hole.className = 'cup-hole';
+
+        if (isFilled) {
+          const ball = document.createElement('div');
+          ball.className = 'ball-in-slot';
+          if (animateNewest && i === state.placedCount) {
+            ball.classList.add('ball-drop-anim');
+          }
+          if (state.roundCleared) ball.classList.add('celebrate-bounce');
+          ball.innerHTML = renderBallSVG(i - 1);
+          hole.appendChild(ball);
+        }
+
+        const label = document.createElement('div');
+        label.className = 'slot-label';
+        label.textContent = i;
+
+        slot.appendChild(hole);
+        slot.appendChild(label);
+        cupTray.appendChild(slot);
+      }
+      cupTray.appendChild(trayCooldownBar);
+    }
+
+    function updateCountButtons() {
+      btnCheck.disabled = state.roundCleared;
+    }
+
+    function handleTrayClick(e) {
+      if (state.isCooling || state.roundCleared) return;
+      const slotEl = e.target.closest('.cup-slot');
+      if (slotEl && slotEl.classList.contains('filled')) {
+        handleRemoveBall();
+      } else {
+        handleAddBall();
+      }
+    }
+
+    function handleAddBall() {
+      if (state.isCooling || state.roundCleared || state.placedCount >= 5) return;
+      ensureAudioCtx();
+      clearGuideGlows();
+
+      state.placedCount++;
+      const currentCount = state.placedCount;
+
+      if (currentCount > state.targetNumber) {
+        const over = currentCount - state.targetNumber;
+        if (over > state.maxOverPlaced) state.maxOverPlaced = over;
+      }
+
+      playDropTone(currentCount);
+      setBearMood('happy');
+      renderCountTray(true);
+      updateCountButtons();
+
+      // 確保每一顆球（包含最後一顆目標數量）都完整報數，不被切斷
+      state.isSpeakingCount = true;
+      const reachedAutoTarget = settings.checkMode === 'auto' && currentCount === state.targetNumber;
+
+      if (reachedAutoTarget) {
+        state.roundCleared = true;
+        cupTray.classList.add('cleared');
+        updateCountButtons();
+        speakText(`${currentCount}`, {
+          cancelPrev: true,
+          onDone: () => {
+            state.isSpeakingCount = false;
+            state.pendingCelebrateTimer = setTimeout(() => {
+              handleQuestionSuccess();
+            }, 180);
+          }
+        });
+        return;
+      }
+
+      speakText(`${currentCount}`, {
+        cancelPrev: true,
+        onDone: () => {
+          state.isSpeakingCount = false;
+        }
+      });
+
+      triggerCooldown();
+    }
+
+    function handleRemoveBall() {
+      if (state.isCooling || state.roundCleared || state.placedCount <= 0) return;
+      ensureAudioCtx();
+      clearGuideGlows();
+
+      state.placedCount--;
+      state.removeCount++;
+      playRemoveTone();
+      setBearMood('idle');
+      renderCountTray(false);
+      updateCountButtons();
+      triggerCooldown();
+    }
+
+    function triggerBellRingAnim() {
+      btnCheck.classList.remove('bell-ringing');
+      void btnCheck.offsetWidth;
+      btnCheck.classList.add('bell-ringing');
+      setTimeout(() => btnCheck.classList.remove('bell-ringing'), 520);
+    }
+
+    function handleCheckAnswer() {
+      if (state.isCooling || state.roundCleared) return;
+      ensureAudioCtx();
+      clearGuideGlows();
+
+      playServiceBellSound();
+      triggerBellRingAnim();
+
+      if (state.placedCount === state.targetNumber) {
+        state.roundCleared = true;
+        cupTray.classList.add('cleared');
+        updateCountButtons();
+        const delay = state.isSpeakingCount ? 550 : 280;
+        state.pendingCelebrateTimer = setTimeout(() => {
+          handleQuestionSuccess();
+        }, delay);
+      } else if (state.placedCount < state.targetNumber) {
+        state.hadWrongCheck = true;
+        setBearMood('encourage');
+        const msg = '還少一點點喔，再點杯架放球！';
+        showFeedback(msg, false, 2600);
+        setTimeout(() => speakText(msg), 220);
+        triggerCooldown();
+      } else {
+        state.hadWrongCheck = true;
+        const diff = state.placedCount - state.targetNumber;
+        if (diff > state.maxOverPlaced) state.maxOverPlaced = diff;
+        setBearMood('encourage');
+        const msg = diff === 1
+          ? '多了一顆喔，點一下球球拿出來！'
+          : '多放了喔，點一下球球拿出來！';
+        showFeedback(msg, false, 3000);
+        setTimeout(() => speakText(msg), 220);
+        const lastSlot = cupTray.querySelector(`.cup-slot[data-slot-index="${state.placedCount}"]`);
+        if (lastSlot) lastSlot.classList.add('ball-guide-glow');
+        triggerCooldown();
+      }
+    }
+
+    /* ==========================================================================
+       7. 過關處理、作答紀錄與回合結算
+       ========================================================================== */
+    function getModeLabel(mode) {
+      return mode === 'yellow_hint' ? '有黃色提示' : '沒有黃色提示';
+    }
+
+    function formatDateTime(date) {
+      const pad = n => String(n).padStart(2, '0');
+      return `${date.getFullYear()}/${pad(date.getMonth() + 1)}/${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+    }
+
+    function handleQuestionSuccess() {
+      const durationSec = ((Date.now() - state.questionStartTime) / 1000).toFixed(1);
+      const isFirstTry = !state.hadWrongCheck && state.maxOverPlaced === 0;
+
+      state.records.push({
+        timestamp: formatDateTime(new Date()),
+        studentName: settings.studentName || '未命名',
+        modeLabel: getModeLabel(settings.mode),
+        target: state.targetNumber,
+        firstTry: isFirstTry ? '是' : '否',
+        overPlaced: state.maxOverPlaced,
+        removeCount: state.removeCount,
+        durationSec
+      });
+
+      setBearMood('celebrate');
+      renderCountTray(false);
+      renderProgressDots();
+      launchConfetti();
+      playSuccessChord();
+
+      const praise = `太棒了！你放了 ${state.targetNumber} 顆球！`;
+      showFeedback(praise, true, 0);
+      speakText(praise, { cancelPrev: true });
+
+      const isLast = state.currentRoundIndex >= state.roundQuestions.length - 1;
+      btnNext.innerHTML = isLast
+        ? '<span>看獎盃</span><span>🏆</span>'
+        : '<span>下一題</span><span>➡️</span>';
+      btnCheck.classList.add('hidden');
+      btnNext.classList.remove('hidden');
+
+      // 最後一題答對當下即自動背景上傳紀錄，不用等家長點「看獎盃」也不會漏傳
+      if (isLast && !state.sessionUploaded) {
+        sendRecordsToGoogleSheets(buildRoundSummary());
+      }
+    }
+
+    function handleNextQuestion() {
+      ensureAudioCtx();
+      if (state.currentRoundIndex >= state.roundQuestions.length - 1) {
+        openSummaryModal();
+      } else {
+        state.currentRoundIndex++;
+        loadCurrentQuestion();
+      }
+    }
+
+    function buildRoundSummary() {
+      const totalQuestions = state.records.length;
+      const correctCount = state.records.filter(r => r.firstTry === '是').length;
+      const accuracyPct = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
+      const totalOverPlaced = state.records.reduce((sum, r) => sum + (Number(r.overPlaced) || 0), 0);
+      const totalRemoveCount = state.records.reduce((sum, r) => sum + (Number(r.removeCount) || 0), 0);
+      const totalDurationSec = Number(
+        state.records.reduce((sum, r) => sum + (Number(r.durationSec) || 0), 0).toFixed(1)
+      );
+      const detailText = state.records.map((r, idx) => {
+        const mark = r.firstTry === '是' ? '✓' : `需修正(超放${r.overPlaced || 0})`;
+        return `第${idx + 1}題[數字${r.target}]:${mark}`;
+      }).join('、');
+
+      return {
+        timestamp: formatDateTime(new Date()),
+        studentName: settings.studentName || '未命名',
+        modeLabel: getModeLabel(settings.mode),
+        totalQuestions,
+        correctCount,
+        accuracyText: `${accuracyPct}%`,
+        totalOverPlaced,
+        totalRemoveCount,
+        totalDurationSec,
+        detailText
+      };
+    }
+
+    function openSummaryModal() {
+      const summaryModal = document.getElementById('summaryModal');
+      const roundSummary = buildRoundSummary();
+      document.getElementById('summaryBearWrap').innerHTML = renderBearSVG('celebrate');
+      document.getElementById('summaryTitle').textContent = `${settings.studentName || '小寶'}太棒了！全部完成！`;
+      document.getElementById('summarySub').textContent = `這回合完成了 ${roundSummary.totalQuestions} 題，小熊店長送你大獎盃！`;
+
+      // 老師端本回合統計卡（全部幾題 / 一次答對幾題 / 正確率 / 總耗時）
+      document.getElementById('roundKpiBar').innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">全部題數</div>
+          <div class="kpi-value">${roundSummary.totalQuestions} 題</div>
+        </div>
+        <div class="kpi-card highlight">
+          <div class="kpi-label">答對題數(一次放對)</div>
+          <div class="kpi-value">${roundSummary.correctCount} 題</div>
+        </div>
+        <div class="kpi-card highlight">
+          <div class="kpi-label">正確率</div>
+          <div class="kpi-value">${roundSummary.accuracyText}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">總耗時</div>
+          <div class="kpi-value">${roundSummary.totalDurationSec} 秒</div>
+        </div>
+      `;
+
+      const tbody = document.getElementById('recordTableBody');
+      tbody.innerHTML = '';
+      state.records.forEach(r => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${r.timestamp}</td>
+          <td>${r.studentName}</td>
+          <td>${r.modeLabel}</td>
+          <td>${r.target}</td>
+          <td>${r.firstTry}</td>
+          <td>${r.overPlaced}</td>
+          <td>${r.removeCount}</td>
+          <td>${r.durationSec}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      summaryModal.classList.add('open');
+      launchConfetti();
+      playSuccessChord();
+      speakText(`${settings.studentName || '小寶'}太棒了！全部完成！`);
+
+      if (state.sessionUploaded) {
+        document.getElementById('syncStatusText').textContent =
+          state.syncStatusMessage || '✅ 已於最後一題完成時自動送出紀錄至 Google Sheets（含回合總覽與逐題明細）！';
+      } else {
+        sendRecordsToGoogleSheets(roundSummary);
+      }
+    }
+
+    async function sendRecordsToGoogleSheets(roundSummary) {
+      const statusEl = document.getElementById('syncStatusText');
+      const setSyncMsg = (msg) => {
+        state.syncStatusMessage = msg;
+        if (statusEl) statusEl.textContent = msg;
+      };
+
+      const targetUrl = (settings.gasUrl && settings.gasUrl.trim()) || DEFAULT_SETTINGS.gasUrl;
+      if (!targetUrl) {
+        setSyncMsg('（未設定 Google Sheets 網址，僅保留於本頁紀錄）');
+        return;
+      }
+
+      state.sessionUploaded = true;
+      setSyncMsg('⏳ 正在自動傳送至 Google Sheets...');
+      try {
+        await fetch(targetUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          keepalive: true,
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            studentName: settings.studentName,
+            summary: roundSummary || buildRoundSummary(),
+            records: state.records
+          })
+        });
+        setSyncMsg('✅ 已於最後一題完成時自動送出紀錄至 Google Sheets（含回合總覽與逐題明細）！');
+      } catch (err) {
+        state.sessionUploaded = false;
+        setSyncMsg('⚠️ 傳送失敗，請改用下方複製表格或下載 CSV');
+      }
+    }
+
+    /* ==========================================================================
+       8. 長按 2 秒開啟老師設定（防學生誤觸）
+       ========================================================================== */
+    const settingsHoldBtn = document.getElementById('settingsHoldBtn');
+    const holdRingProgress = document.getElementById('holdRingProgress');
+    const settingsModal = document.getElementById('settingsModal');
+    const HOLD_DURATION = 2000;
+    const RING_CIRCUMFERENCE = 94.25;
+    let holdTimer = null;
+    let holdStart = 0;
+
+    function startHoldSettings(e) {
+      e.preventDefault();
+      holdStart = performance.now();
+      cancelAnimationFrame(holdTimer);
+
+      function step(now) {
+        const elapsed = now - holdStart;
+        const ratio = Math.min(1, elapsed / HOLD_DURATION);
+        holdRingProgress.style.strokeDashoffset = RING_CIRCUMFERENCE * (1 - ratio);
+        if (ratio >= 1) {
+          cancelHoldSettings();
+          openSettingsModal();
+        } else {
+          holdTimer = requestAnimationFrame(step);
+        }
+      }
+      holdTimer = requestAnimationFrame(step);
+    }
+
+    function cancelHoldSettings() {
+      cancelAnimationFrame(holdTimer);
+      holdRingProgress.style.strokeDashoffset = RING_CIRCUMFERENCE;
+    }
+
+    settingsHoldBtn.addEventListener('mousedown', startHoldSettings);
+    settingsHoldBtn.addEventListener('touchstart', startHoldSettings, { passive: false });
+    ['mouseup', 'mouseleave', 'touchend', 'touchcancel'].forEach(ev => {
+      settingsHoldBtn.addEventListener(ev, cancelHoldSettings);
+    });
+
+    function openSettingsModal() {
+      document.getElementById('setStudentName').value = settings.studentName;
+      document.getElementById('setMode').value = settings.mode;
+      document.getElementById('setRange').value = String(settings.range);
+      document.getElementById('setRounds').value = String(settings.rounds);
+      document.getElementById('setTheme').value = settings.theme;
+      document.getElementById('setCheckMode').value = settings.checkMode;
+      document.getElementById('setCooldown').value = String(settings.cooldown);
+      document.getElementById('setSoundFx').checked = settings.soundFx;
+      document.getElementById('setSpeech').checked = settings.speech;
+      document.getElementById('setGasUrl').value = settings.gasUrl || '';
+      settingsModal.classList.add('open');
+    }
+
+    document.getElementById('closeSettingsBtn').addEventListener('click', () => {
+      settingsModal.classList.remove('open');
+    });
+
+    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+      settings.studentName = document.getElementById('setStudentName').value.trim() || '小寶';
+      settings.mode = document.getElementById('setMode').value;
+      settings.range = Number(document.getElementById('setRange').value);
+      settings.rounds = Number(document.getElementById('setRounds').value);
+      settings.theme = document.getElementById('setTheme').value;
+      settings.checkMode = document.getElementById('setCheckMode').value;
+      settings.cooldown = Number(document.getElementById('setCooldown').value);
+      settings.soundFx = document.getElementById('setSoundFx').checked;
+      settings.speech = document.getElementById('setSpeech').checked;
+      settings.gasUrl = document.getElementById('setGasUrl').value.trim();
+
+      saveSettingsToStorage();
+      settingsModal.classList.remove('open');
+      startNewSession();
+    });
+
+    /* ==========================================================================
+       9. 匯出 CSV & 一鍵複製表格（使用相容 iframe 的 execCommand）
+       ========================================================================== */
+    document.getElementById('copyTableBtn').addEventListener('click', () => {
+      const s = buildRoundSummary();
+      const summaryLine = `本回合總覽\t學生：${s.studentName}\t模式：${s.modeLabel}\t全部題數：${s.totalQuestions}\t答對題數(一次放對)：${s.correctCount}\t正確率：${s.accuracyText}\t總耗時(秒)：${s.totalDurationSec}`;
+      const headers = ['日期時間', '學生姓名', '模式', '題目數字', '一次放對', '超放顆數', '點球拿出次數', '耗時(秒)'];
+      const rows = state.records.map(r => [
+        r.timestamp, r.studentName, r.modeLabel, r.target, r.firstTry, r.overPlaced, r.removeCount, r.durationSec
+      ].join('\t'));
+      const tsv = [summaryLine, '', headers.join('\t'), ...rows].join('\n');
+
+      const ta = document.createElement('textarea');
+      ta.value = tsv;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        document.getElementById('syncStatusText').textContent = '✅ 已複製表格！可直接貼到 Google Sheets 或 Excel';
+      } catch (e) {
+        document.getElementById('syncStatusText').textContent = '⚠️ 複製失敗，請改用下載 CSV';
+      }
+      document.body.removeChild(ta);
+    });
+
+    document.getElementById('downloadCsvBtn').addEventListener('click', () => {
+      const s = buildRoundSummary();
+      const summaryHeaders = ['完成時間', '學生姓名', '模式', '全部題數', '答對題數(一次放對)', '正確率', '總超放顆數', '點球拿出總次數', '總耗時(秒)', '各題結果摘要'];
+      const summaryRow = [
+        s.timestamp, s.studentName, s.modeLabel, s.totalQuestions, s.correctCount, s.accuracyText, s.totalOverPlaced, s.totalRemoveCount, s.totalDurationSec, s.detailText
+      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+
+      const headers = ['日期時間', '學生姓名', '模式', '題目數字', '一次放對', '超放顆數', '點球拿出次數', '耗時(秒)'];
+      const rows = state.records.map(r => [
+        r.timestamp, r.studentName, r.modeLabel, r.target, r.firstTry, r.overPlaced, r.removeCount, r.durationSec
+      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+      const csv = '\uFEFF' + [summaryHeaders.join(','), summaryRow, '', headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `五格杯架紀錄_${settings.studentName}_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    /* ==========================================================================
+       10. 事件綁定與初始化
+       ========================================================================== */
+    cupTray.addEventListener('click', handleTrayClick);
+    btnCheck.addEventListener('click', handleCheckAnswer);
+    btnNext.addEventListener('click', handleNextQuestion);
+
+    const guideModal = document.getElementById('guideModal');
+    document.getElementById('openGuideBtn').addEventListener('click', () => {
+      guideModal.classList.add('open');
+    });
+    document.getElementById('closeGuideBtn').addEventListener('click', () => {
+      guideModal.classList.remove('open');
+    });
+    document.getElementById('confirmGuideBtn').addEventListener('click', () => {
+      guideModal.classList.remove('open');
+    });
+
+    document.getElementById('replayBtn').addEventListener('click', () => {
+      ensureAudioCtx();
+      speakCurrentPrompt();
+    });
+
+    numberCard.addEventListener('click', () => {
+      ensureAudioCtx();
+      numberCard.classList.remove('pop');
+      void numberCard.offsetWidth;
+      numberCard.classList.add('pop');
+      speakCurrentPrompt();
+    });
+
+    document.getElementById('playAgainBtn').addEventListener('click', () => {
+      document.getElementById('summaryModal').classList.remove('open');
+      startNewSession();
+    });
+
+    // 防止右鍵長按選單干擾平板操作
+    window.addEventListener('contextmenu', e => e.preventDefault());
+
+    window.onload = function () {
+      startNewSession();
+    };
+  </script>
+</body>
+</html>
